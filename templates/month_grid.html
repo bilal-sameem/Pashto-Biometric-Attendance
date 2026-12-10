@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}د میاشتې بشپړ راپور | {{ solar.months[af_month - 1] }} {{ af_year }}{% endblock %}
+{% block page_heading %}د ټولې میاشتې بشپړ راپور{% endblock %}
+{% block content %}
+<div class="no-print sheet-toolbar">
+  <button type="button" class="primary" data-print>🖨 چاپ</button>
+  <a class="primary link-button" href="{{ url_for('month_grid_csv', af_year=af_year, af_month=af_month) }}">⬇ Excel (CSV) ډاونلوډ</a>
+  <a class="text-link" href="{{ url_for('reports', mode='monthly', af_year=af_year, af_month=af_month) }}">← راپورونو ته بېرته</a>
+</div>
+<section class="panel grid-sheet">
+  <h3 class="sheet-title">د حاضري بشپړ میاشتنی راپور · {{ solar.months[af_month - 1] }} {{ af_year }}</h3>
+  <p class="muted grid-meta">د چاپ نېټه: {{ now.date()|solar }} · ټول کارکوونکي: {{ grid.rows|length }} · راتلونکې ورځې خالي دي</p>
+  {% if grid.rows %}
+  <div class="grid-wrap"><table class="month-grid">
+    <thead><tr>
+      <th class="name-col">کارکوونکی</th>
+      {% for d in grid.days %}<th class="{{ 'off' if d.off }}" title="{{ d.weekday }}">{{ d.number }}</th>{% endfor %}
+      <th class="total">کاري</th><th class="total">حاضر</th><th class="total">ناوخته</th><th class="total">مکتوب</th><th class="total">نیمګړی</th><th class="total">غیر حاضر</th><th class="total">رخصتۍ</th>
+    </tr></thead>
+    <tbody>
+    {% for row in grid.rows %}
+      {% set sm = row.summary %}
+      <tr>
+        <td class="name-col">{{ row.employee.name or 'بې نومه' }} <small>{{ row.employee.user_id }}</small></td>
+        {% if not row.employee.shift_id %}<td colspan="{{ grid.days|length + 7 }}" class="no-shift-cell">شیفت نه لري</td>
+        {% else %}
+        {% for cell in row.cells %}<td class="g {{ cell.status if cell else 'blank' }}"{% if cell and cell.document %} title="{{ doc_categories[cell.document.category] }}"{% endif %}>{{ cell.code if cell else '' }}</td>{% endfor %}
+        <td class="total">{{ sm.working_days }}</td><td class="total"><b>{{ sm.present_total }}</b></td><td class="total">{{ sm.late_present }}</td><td class="total">{{ sm.excused }}</td><td class="total">{{ sm.incomplete }}</td><td class="total">{{ sm.absent }}</td><td class="total">{{ sm.day_off }}</td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr class="totals-row"><td class="name-col">ټول</td><td colspan="{{ grid.days|length }}"></td>
+      <td class="total">{{ totals.working_days }}</td><td class="total">{{ totals.present_total }}</td><td class="total">{{ totals.late_present }}</td><td class="total">{{ totals.excused }}</td><td class="total">{{ totals.incomplete }}</td><td class="total">{{ totals.absent }}</td><td class="total">{{ totals.day_off }}</td></tr></tfoot>
+  </table></div>
+  <p class="grid-legend">
+    {% for code, status in legend %}<span><b class="g {{ status }}">{{ code }}</b> {{ status_labels[status] }}</span>{% endfor %}
+  </p>
+  {% else %}<p class="empty-state">د دې میاشتې لپاره تر اوسه ډاټا نشته.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}تایید اړین دی{% endblock %}
+{% block page_heading %}تایید{% endblock %}
+{% block content %}
+<section class="panel edit-panel narrow-panel">
+  <form method="post" class="edit-form">
+    {{ csrf_input() }}
+    <label>کوډ<input type="password" name="elevate_code" required autofocus autocomplete="off"></label>
+    <div class="form-actions"><button class="primary" type="submit">ثبت</button><a class="clear-link" href="{{ url_for('attendance') }}">بېرته</a></div>
+  </form>
+</section>
+{% endblock %}

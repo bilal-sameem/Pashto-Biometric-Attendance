@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import pager with context %}
+{% block title %}د حاضري ثبتونه{% endblock %}
+{% block page_heading %}د حاضري ثبتونه{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="section-head">
+    <div><h3>د ګوتې/مخ ثبتونه</h3></div>
+    <div class="head-actions"><span class="count-pill">{{ total }} ثبتونه</span>{% if elevated %}<a class="primary" href="{{ url_for('add_punch', user_id=user_id) }}">+ هېر شوی ثبت زیاتول</a>{% endif %}</div>
+  </div>
+  <form class="search-bar" method="get">
+    <input name="q" value="{{ search }}" placeholder="د کارکوونکي نوم یا پېژند شمېره ولټوئ">
+    {% if user_id %}<input type="hidden" name="user_id" value="{{ user_id }}">{% endif %}
+    {% if day %}<input type="hidden" name="day" value="{{ day }}">{% endif %}
+    {% if elevated %}<label class="inline-check"><input type="checkbox" name="voided" value="1" {{ 'checked' if show_voided }}> لغوه شوي هم وښيه</label>{% endif %}
+    <button class="primary">لټون</button>
+    {% if search or user_id or day or show_voided %}<a class="clear-link" href="{{ url_for('attendance') }}">پاکول</a>{% endif %}
+  </form>
+  {% if user_id or day %}<p class="muted">فلتر: {% if user_id %}کارکوونکی {{ user_id }}{% endif %} {% if day %}· {{ day|solar }}{% endif %}</p>{% endif %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>کارکوونکی</th><th>پېژند شمېره</th><th>نېټه</th><th>وخت</th><th>یادښت</th><th></th></tr></thead>
+    <tbody>
+    {% for r in records %}
+      <tr class="{{ 'voided-row' if r.voided }}">
+        <td class="employee-name">{{ r.name or 'بې نومه' }}</td>
+        <td>{{ r.user_id }}</td>
+        <td>{{ r.effective_timestamp|solar }}</td>
+        <td>{{ r.effective_timestamp|hms }}</td>
+        <td>
+          {% if elevated %}
+          {% if r.voided %}<span class="badge absent">لغوه شوی</span>{% endif %}
+          {% if r.source == 'manual' %}<span class="badge ongoing">لاسي ثبت</span>{% endif %}
+          {% if r.correction_id and not r.voided %}<span class="badge incomplete">سم شوی</span>{% endif %}
+          {% endif %}
+        </td>
+        <td>{% if elevated %}<a class="text-link" href="{{ url_for('edit_punch', punch_id=r.id) }}">سمول</a>{% endif %}</td>
+      </tr>
+    {% else %}<tr><td colspan="6" class="empty-state">هیڅ ثبت ونه موندل شو.</td></tr>{% endfor %}
+    </tbody></table></div>
+  {{ pager('attendance', page, pages, q=search, user_id=user_id, day=day, voided=('1' if show_voided else None)) }}
+</section>
+{% endblock %}

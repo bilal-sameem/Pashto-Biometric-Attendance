@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}د ثبت سمون{% endblock %}
+{% block page_heading %}د حاضري ثبت سمون{% endblock %}
+{% block content %}
+{% set action_labels = {'edit': 'سمون', 'void': 'لغوه کول'} %}
+<section class="panel edit-panel">
+  <form method="post" action="{{ url_for('lock_elevated') }}" class="lock-form">{{ csrf_input() }}<button class="text-link lock-link" type="submit">🔒 بندول</button></form>
+  <h3>{{ record.name or 'بې نومه' }} · {{ record.user_id }}</h3>
+  <table class="facts"><tbody>
+    <tr><th>اصلي ثبت</th><td>{{ record.original_timestamp|solar }} — {{ record.original_timestamp|hms }}
+        {% if record.source == 'manual' %}<span class="badge ongoing">لاسي ثبت</span>{% else %}<span class="badge waiting">له دستګاه</span>{% endif %}</td></tr>
+    {% if record.source == 'manual' %}<tr><th>زیات شوی د</th><td>{{ record.added_by }} — {{ record.add_reason }}</td></tr>{% endif %}
+    <tr><th>اوسنی اغېزمن وخت</th><td>{{ record.effective_timestamp|solar }} — {{ record.effective_timestamp|hms }}
+        {% if record.voided %}<span class="badge absent">لغوه شوی</span>{% endif %}</td></tr>
+  </tbody></table>
+
+  {% if record.voided %}
+  <h3 class="subheading">بېرته فعالول</h3>
+  <form method="post" action="{{ url_for('restore_punch', punch_id=record.id) }}" class="edit-form">
+    {{ csrf_input() }}
+    <label>دلیل<textarea name="reason" rows="2" required minlength="3" maxlength="500"></textarea></label>
+    <div class="form-actions"><button class="primary">ثبت بېرته فعالول</button><a class="clear-link" href="{{ url_for('attendance') }}">بېرته</a></div>
+  </form>
+  {% else %}
+  <h3 class="subheading">د وخت سمون</h3>
+  <form method="post" class="edit-form">
+    {{ csrf_input() }}
+    <label>سمه نېټه او وخت<input type="datetime-local" name="corrected_timestamp" value="{{ form_value }}" required><small class="hint">نېټه میلادي ده (د مثال په توګه 2026-12-05)؛ ۱۴ قوس ۱۴۰۵ = 5 Dec 2026.</small></label>
+    <label>د سمون دلیل<textarea name="reason" rows="3" required minlength="3" maxlength="500" placeholder="د سمون دلیل ولیکئ"></textarea></label>
+    <div class="form-actions"><button class="primary">سمون خوندي کول</button><a class="clear-link" href="{{ url_for('attendance') }}">بېرته</a></div>
+  </form>
+  <h3 class="subheading">ناسم ثبت لغوه کول</h3>
+  <form method="post" action="{{ url_for('void_punch', punch_id=record.id) }}" class="edit-form" data-confirm="دا ثبت به په راپورونو کې ونه شمېرل شي. ډاډه یاست؟">
+    {{ csrf_input() }}
+    <label>دلیل<textarea name="reason" rows="2" required minlength="3" maxlength="500" placeholder="د مثال په توګه: دوه ځله ثبت شوی / بل کس ثبت کړی"></textarea></label>
+    <div class="form-actions"><button class="small-button reject-button">ثبت لغوه کول</button></div>
+  </form>
+  {% endif %}
+  <p class="muted-note">هېڅ سمون اصلي ثبت نه بدلوي؛ هر سمون د دلیل، کارن او وخت سره جلا ساتل کېږي.</p>
+
+  {% if history %}
+  <h3 class="subheading">د سمون تاریخچه</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>عمل</th><th>وخت</th><th>دلیل</th><th>کارن</th><th>کله</th></tr></thead>
+    <tbody>{% for h in history %}
+      <tr><td>{{ action_labels.get(h.action, h.action) }}</td><td>{{ h.corrected_timestamp|solar }} {{ h.corrected_timestamp|hms }}</td><td>{{ h.reason }}</td><td>{{ h.edited_by }}</td><td>{{ h.created_at|solar }} {{ h.created_at|hm }}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% endif %}
+</section>
+{% endblock %}

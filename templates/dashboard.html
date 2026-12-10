@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge with context %}
+{% block title %}کورپاڼه | د حاضري سیستم{% endblock %}
+{% block page_heading %}عمومي کتنه{% endblock %}
+{% block body_attrs %}data-autorefresh="60"{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div>
+    <h1>ښه راغلاست</h1>
+    <p class="muted">{{ now.date()|solar }} · {{ weekday_name(now.date()) }} · {{ now.strftime('%H:%M') }}</p>
+    <p class="muted">
+      {% if last_sync %}
+        {% if last_sync.ok %}وروستۍ همغږي: {{ last_sync.finished_at|solar }} {{ last_sync.finished_at|hm }} · له دستګاه نه ترلاسه شوي: {{ last_sync.received }} · نوي ثبتونه: {{ last_sync.new_punches }}
+        {% else %}<span class="text-danger">وروستۍ همغږي ({{ last_sync.started_at|hm }}) ناکامه شوه.{% if elevated %} ({{ last_sync.message }}){% endif %}</span>{% endif %}
+      {% else %}تر اوسه له دستګاه سره همغږي نه ده شوې.{% endif %}
+    </p>
+  </div>
+  <form action="{{ url_for('sync_now') }}" method="post">{{ csrf_input() }}<button class="primary sync-button"><span>🔄</span> همغږي</button></form>
+</div>
+
+{% if drift_warning %}<div class="notice error">د دستګاه ساعت له دې کمپیوټر سره {{ last_sync.drift_seconds|abs }} ثانیې توپیر لري. د ناوخته راتګ او غیر حاضرۍ حالتونه ممکن ناسم وي؛ لومړی د دستګاه ساعت سم کړئ.</div>{% endif %}
+{% if holiday_name %}<div class="notice success">نن رسمي رخصتي ده: {{ holiday_name }}</div>
+{% elif weekly_off %}<div class="notice success">نن د اونۍ رخصتي ده.</div>
+{% elif no_punches_today %}<div class="notice error">تر اوسه نن د هېڅ کارکوونکي ثبت نه دی راغلی؛ له همغږۍ وروسته به شمېرنې بدلېږي.</div>{% endif %}
+
+{% set cards = [
+  ('ټول کارکوونکي', counts.total, 'blue', '👥', 'فعال کارکوونکي', ''),
+  ('ټول حاضر', counts.present_total, 'green', '✓', 'حاضر + ناوخته + د مکتوب له مخې', 'present_total'),
+  ('په وخت حاضر', counts.present, 'green', '✓', '', 'present'),
+  ('ناوخته حاضر', counts.late_present, 'amber', '⌚', '', 'late_present'),
+  ('د مکتوب له مخې', counts.excused, 'blue', '📄', 'تایید شوی سند', 'excused'),
+  ('نیمګړی', counts.incomplete, 'amber', '⏳', '', 'incomplete'),
+  ('غیر حاضر', counts.absent, 'red', '✕', '', 'absent'),
+  ('انتظار / روان', counts.pending, 'gray', '…', 'د شیفت پای ته نه دی رسېدلی', 'pending'),
+] %}
+<section class="stats-grid auto">
+  {% for title, value, color, icon, hint, key in cards %}
+  <a class="stat-card {{ color }} {{ 'selected' if key == chosen }}" href="{{ url_for('dashboard', status=key or None) }}#today">
+    <div class="stat-top"><span>{{ title }}</span><span class="stat-icon {{ color }}">{{ icon }}</span></div><strong>{{ value }}</strong>{% if hint %}<small class="muted">{{ hint }}</small>{% endif %}
+    {% if key in names and names[key] %}<ul class="card-names">{% for n in names[key][:names_limit] %}<li>{{ n }}</li>{% endfor %}{% if names[key]|length > names_limit %}<li class="more">+ {{ names[key]|length - names_limit }} نور</li>{% endif %}</ul>{% endif %}
+  </a>
+  {% endfor %}
+  {% if counts.day_off %}<a class="stat-card gray {{ 'selected' if chosen == 'day_off' }}" href="{{ url_for('dashboard', status='day_off') }}#today"><div class="stat-top"><span>رخصتي</span><span class="stat-icon gray">🌙</span></div><strong>{{ counts.day_off }}</strong></a>{% endif %}
+</section>
+
+<section class="panel" id="today">
+  <div class="section-head"><div><h3>د نن ورځې حاضري{% if chosen %} · <span class="filter-tag">{{ cards|selectattr(5, 'equalto', chosen)|map(attribute=0)|first if chosen != 'day_off' else 'رخصتي' }}</span> <a class="text-link" href="{{ url_for('dashboard') }}">ټول ښودل</a>{% endif %}</h3></div><a class="text-link" href="{{ url_for('reports', mode='daily') }}">بشپړ ورځنی راپور ←</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>کارکوونکی</th><th>پېژند شمېره</th><th>لومړی ثبت</th><th>وروستی ثبت</th><th>د راتګ حالت</th><th>د ورځې حالت</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="employee-name">{{ r.employee.name or 'بې نومه' }}</td>
+        <td>{{ r.employee.user_id }}</td>
+        <td>{{ r.first_time or '—' }}</td>
+        <td>{{ r.last_time if r.punches|length > 1 else '—' }}</td>
+        <td>{% if r.arrival == 'late' %}<span class="badge late_present">ناوخته راغلی</span>{% elif r.arrival == 'on_time' %}<span class="badge present">پر وخت راغلی</span>{% else %}—{% endif %}</td>
+        <td>{{ status_badge(r) }}</td>
+      </tr>
+    {% else %}<tr><td colspan="6" class="empty-state">{{ 'په دې ډله کې هېڅوک نشته.' if chosen else 'فعال کارکوونکی نشته. د دستګاه څخه همغږي وکړئ.' }}</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

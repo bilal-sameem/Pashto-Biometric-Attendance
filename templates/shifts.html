@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}شیفتونه{% endblock %}
+{% block page_heading %}شیفتونه{% endblock %}
+{% block content %}
+<section class="panel">
+  <h3>نوی شیفت جوړول</h3>
+  <p class="muted-note">شیفت باید په همدې ورځ پیل او پای ته ورسېږي (شپنی شیفتونه نه منل کېږي). پنجشنبه کېدای شي بل پای وخت ولري.</p>
+  <form method="post" class="shift-grid">
+    {{ csrf_input() }}
+    <label>نوم<input name="name" required maxlength="60" placeholder="ورځنی شیفت"></label>
+    <label>پیل<input type="time" name="start_time" value="08:00" required></label>
+    <label>پای<input type="time" name="end_time" value="16:00" required></label>
+    <label>پنجشنبه پای<input type="time" name="thursday_end_time" value="13:15" required></label>
+    <label>د ځنډ اجازه (دقیقې)<input type="number" name="grace_minutes" value="10" min="0" max="240" required></label>
+    <button class="primary">شیفت جوړول</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="section-head"><div><h3>شته شیفتونه</h3></div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>نوم</th><th>پیل</th><th>پای</th><th>پنجشنبه پای</th><th>ځنډ</th><th>کارکوونکي</th><th></th></tr></thead>
+    <tbody>
+    {% for s in shifts %}
+      <tr>
+        <td><form method="post" action="{{ url_for('shift_update', shift_id=s.id) }}" id="shift-{{ s.id }}">{{ csrf_input() }}</form>
+            <input form="shift-{{ s.id }}" name="name" value="{{ s.name }}" required maxlength="60"></td>
+        <td><input form="shift-{{ s.id }}" type="time" name="start_time" value="{{ s.start_time }}" required></td>
+        <td><input form="shift-{{ s.id }}" type="time" name="end_time" value="{{ s.end_time }}" required></td>
+        <td><input form="shift-{{ s.id }}" type="time" name="thursday_end_time" value="{{ s.thursday_end_time }}" required></td>
+        <td><input form="shift-{{ s.id }}" type="number" name="grace_minutes" value="{{ s.grace_minutes }}" min="0" max="240" required style="width:5rem"></td>
+        <td>{{ s.used }}</td>
+        <td class="row-actions">
+          <button form="shift-{{ s.id }}" class="small-button">خوندي کول</button>
+          <form method="post" action="{{ url_for('shift_delete', shift_id=s.id) }}" class="inline-form" data-confirm="دا شیفت ړنګ شي؟">{{ csrf_input() }}<button class="small-button reject-button">ړنګول</button></form>
+        </td>
+      </tr>
+    {% else %}<tr><td colspan="7" class="empty-state">تر اوسه شیفت نشته.</td></tr>{% endfor %}
+    </tbody></table></div>
+  <p class="muted-note">د شیفت بدلون د تېرو ورځو راپورونه هم بدلوي، ځکه چې حالتونه تل له اوسني شیفت څخه محاسبه کېږي.</p>
+</section>
+{% endblock %}

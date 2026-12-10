@@ -1,0 +1,14 @@
+# local data - never commit
+*.db
+*.db-journal
+backups/*
+!backups/.gitkeep
+uploads/documents/*
+!uploads/documents/.gitkeep
+instance/*
+!instance/.gitkeep
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc

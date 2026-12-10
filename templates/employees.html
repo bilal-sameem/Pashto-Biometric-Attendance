@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}کارکوونکي{% endblock %}
+{% block page_heading %}کارکوونکي{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="section-head"><div><h3>د کارکوونکو شیفتونه</h3><p class="muted">کارکوونکي له دستګاه څخه راځي. غیر فعال کارکوونکي په راپورونو او کورپاڼه کې نه شمېرل کېږي.</p></div></div>
+  {% if shifts %}
+  <form method="post" class="bulk-assign-form">
+    {{ csrf_input() }}<input type="hidden" name="action" value="assign_all">
+    <label>ټولو فعالو کارکوونکو ته یو شیفت ټاکل
+      <select name="shift_id" required>{% for s in shifts %}<option value="{{ s.id }}">{{ s.name }} ({{ s.start_time }} – {{ s.end_time }})</option>{% endfor %}</select></label>
+    <button class="primary">ټاکل</button>
+  </form>
+  {% else %}<div class="notice error">لومړی د «شیفتونه» په مینو کې یو شیفت جوړ کړئ.</div>{% endif %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>کارکوونکی</th><th>پېژند شمېره</th><th>اوسنی شیفت</th><th>شیفت بدلول</th><th>حالت</th></tr></thead>
+    <tbody>
+    {% for e in employees %}
+      <tr class="{{ 'voided-row' if not e.active }}">
+        <td class="employee-name">{{ e.name or 'بې نومه' }}</td>
+        <td>{{ e.user_id }}</td>
+        <td>{% if e.shift_name %}{{ e.shift_name }} <small class="muted">({{ e.start_time }} – {{ e.end_time }})</small>{% else %}<span class="badge no_shift">شیفت نه لري</span>{% endif %}</td>
+        <td>
+          <form method="post" class="inline-form">
+            {{ csrf_input() }}<input type="hidden" name="action" value="assign"><input type="hidden" name="user_id" value="{{ e.user_id }}">
+            <select name="shift_id"><option value="">— بې شیفته —</option>{% for s in shifts %}<option value="{{ s.id }}" {{ 'selected' if s.id == e.shift_id }}>{{ s.name }}</option>{% endfor %}</select>
+            <button class="small-button">خوندي کول</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" class="inline-form">
+            {{ csrf_input() }}<input type="hidden" name="action" value="set_active"><input type="hidden" name="user_id" value="{{ e.user_id }}">
+            <input type="hidden" name="active" value="{{ 0 if e.active else 1 }}">
+            {% if e.active %}<span class="badge present">فعال</span> <button class="small-button reject-button">غیر فعال کول</button>
+            {% else %}<span class="badge no_shift">غیر فعال</span> <button class="small-button">فعالول</button>{% endif %}
+          </form>
+        </td>
+      </tr>
+    {% else %}<tr><td colspan="5" class="empty-state">کارکوونکی نشته. په کورپاڼه کې «همغږي» ووهئ.</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

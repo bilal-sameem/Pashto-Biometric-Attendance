@@ -1,0 +1,27 @@
+{# Import with context:  {% from '_macros.html' import solar_picker, status_badge with context %} #}
+
+{% macro solar_picker(prefix, year, month, day=None) -%}
+{%- set years = solar.years if year in solar.years else (solar.years + [year])|sort -%}
+<span class="solar-picker" data-leap="{{ solar.leap_years|join(',') }}">
+  <select name="{{ prefix }}_year" aria-label="کال">{% for y in years %}<option value="{{ y }}" {{ 'selected' if y == year }}>{{ y }}</option>{% endfor %}</select>
+  <select name="{{ prefix }}_month" aria-label="میاشت">{% for name in solar.months %}<option value="{{ loop.index }}" {{ 'selected' if loop.index == month }}>{{ name }}</option>{% endfor %}</select>
+  {%- if day is not none %}
+  <select name="{{ prefix }}_day" aria-label="ورځ">{% for d in range(1, month_days(year, month) + 1) %}<option value="{{ d }}" {{ 'selected' if d == day }}>{{ d }}</option>{% endfor %}</select>
+  {%- endif %}
+</span>
+{%- endmacro %}
+
+{# `row` is an evaluated day (reporting.evaluate_day): status + optional approved document #}
+{% macro status_badge(row) -%}
+<span class="badge {{ row.status }}">{{ status_labels[row.status] }}</span>
+{%- if row.document %}<small class="doc-note">{{ doc_categories[row.document.category] }}{% if row.document.document_number %} · {{ row.document.document_number }}{% endif %}</small>{% endif %}
+{%- if row.holiday %}<small class="doc-note">{{ row.holiday }}</small>{% endif %}
+{%- endmacro %}
+
+{% macro pager(endpoint, page, pages) -%}
+{% if pages > 1 %}<nav class="pager">
+  {% if page > 1 %}<a href="{{ url_for(endpoint, page=page-1, **kwargs) }}">←</a>{% endif %}
+  <span>{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for(endpoint, page=page+1, **kwargs) }}">→</a>{% endif %}
+</nav>{% endif %}
+{%- endmacro %}

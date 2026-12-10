@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}هېر شوی ثبت زیاتول{% endblock %}
+{% block page_heading %}هېر شوی ثبت زیاتول{% endblock %}
+{% block content %}
+<section class="panel edit-panel">
+  <h3>نوی لاسي ثبت</h3>
+  <p class="muted-note">کله چې کارکوونکي ګوتې/مخ نه وي ثبت کړی یا دستګاه ثبت نه وي کړی، دلته یې زیاتولای شئ. دا ثبت د «لاسي» په نامه په ریکارډ کې نښه کېږي، دلیل او کارن یې ساتل کېږي، او وروسته بیا لغوه کېدای شي.</p>
+  <form method="post" class="edit-form">
+    {{ csrf_input() }}
+    <label>کارکوونکی
+      <select name="user_id" required>
+        <option value="">کارکوونکی وټاکئ</option>
+        {% for e in employees %}<option value="{{ e.user_id }}" {{ 'selected' if e.user_id == form.user_id }}>{{ e.name or 'بې نومه' }} · {{ e.user_id }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>نېټه او وخت<input type="datetime-local" name="timestamp" value="{{ form.timestamp or default_ts }}" required><small class="hint">نېټه میلادي ده (د مثال په توګه 2026-12-05)؛ ۱۴ قوس ۱۴۰۵ = 5 Dec 2026.</small></label>
+    <label>دلیل<textarea name="reason" rows="3" required minlength="3" maxlength="500" placeholder="د مثال په توګه: کارکوونکي د راتګ ثبت هېر کړی و، مسؤول تایید کړ">{{ form.reason }}</textarea></label>
+    <div class="form-actions"><button class="primary">ثبت خوندي کول</button><a class="clear-link" href="{{ url_for('attendance') }}">بېرته</a></div>
+  </form>
+</section>
+{% endblock %}

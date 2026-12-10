@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import solar_picker with context %}
+{% block title %}مکتوبونه او رخصتۍ{% endblock %}
+{% block page_heading %}مکتوبونه، استعلام او رخصتۍ{% endblock %}
+{% block content %}
+<section class="panel">
+  <h3>نوی سند ثبتول</h3>
+  <p class="muted-note">تایید شوی سند کارکوونکی د هغې موودې په ټولو کاري ورځو کې «د مکتوب له مخې حاضر» ګڼي (د جمعې او رسمي رخصتیو ورځې نه شمېرل کېږي). که په ورځ کې دستګاه ثبت نه وي کړی، همدا سند هغه ورځ غیر حاضره نه ګڼي. که کارکوونکی پخپله بشپړ ثبت لري، ثبتونه ګڼل کېږي.</p>
+  <form method="post" enctype="multipart/form-data" class="document-form">
+    {{ csrf_input() }}
+    <label>کارکوونکی
+      <select name="user_id" required><option value="">کارکوونکی وټاکئ</option>
+        {% for e in employees %}<option value="{{ e.user_id }}" {{ 'selected' if form.get('user_id') == e.user_id }}>{{ e.name or 'بې نومه' }} · {{ e.user_id }}</option>{% endfor %}
+      </select></label>
+    <label>د سند ډول
+      <select name="category" required>{% for code, label in doc_categories.items() %}<option value="{{ code }}" {{ 'selected' if form.get('category') == code }}>{{ label }}</option>{% endfor %}</select></label>
+    <label>د مکتوب/سند شمېره<input name="document_number" maxlength="100" value="{{ form.get('document_number', '') }}" placeholder="اختیاري"></label>
+    <label>له نېټې {{ solar_picker('start', today_af.year, today_af.month, today_af.day) }}</label>
+    <label>تر نېټې {{ solar_picker('end', today_af.year, today_af.month, today_af.day) }}</label>
+    <label class="wide-field">توضیحات<textarea name="description" rows="2" maxlength="1000">{{ form.get('description', '') }}</textarea></label>
+    <label class="wide-field">د سند فایل (PDF / JPG / PNG، تر ۱۰ MB)<input type="file" name="document_file" accept=".pdf,.jpg,.jpeg,.png" required></label>
+    <label class="inline-check wide-field"><input type="checkbox" name="approve_now" value="1" checked> سمدستي تایید شي</label>
+    <button class="primary">سند ثبتول</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="section-head"><div><h3>ثبت شوي سندونه</h3></div>
+    <div class="head-actions">
+      <a class="text-link" href="{{ url_for('documents_page') }}">ټول</a>
+      <a class="text-link" href="{{ url_for('documents_page', status='pending') }}">انتظار</a>
+      <a class="text-link" href="{{ url_for('documents_page', status='approved') }}">تایید شوي</a>
+      <a class="text-link" href="{{ url_for('documents_page', status='rejected') }}">رد شوي</a>
+    </div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>کارکوونکی</th><th>ډول</th><th>شمېره</th><th>له</th><th>تر</th><th>حالت</th><th>فایل</th><th>پرېکړه</th></tr></thead>
+    <tbody>
+    {% for d in documents %}
+      <tr>
+        <td class="employee-name">{{ d.employee_name or d.user_id }}</td>
+        <td>{{ d.category_label }}</td>
+        <td>{{ d.document_number or '—' }}</td>
+        <td>{{ d.start_date|solar }}</td><td>{{ d.end_date|solar }}</td>
+        <td><span class="badge {{ {'approved':'present','pending':'waiting','rejected':'absent'}[d.status] }}">{{ d.status_label }}</span>{% if d.reviewed_by %}<small class="doc-note">{{ d.reviewed_by }}</small>{% endif %}</td>
+        <td><a class="text-link" href="{{ url_for('document_file', document_id=d.id) }}" target="_blank" rel="noopener">{{ d.file_name }}</a></td>
+        <td>
+          <form method="post" action="{{ url_for('document_decision', document_id=d.id) }}" class="inline-form">
+            {{ csrf_input() }}<input type="hidden" name="back_status" value="{{ status }}">
+            {% if d.status != 'approved' %}<button name="decision" value="approved" class="small-button">تایید</button>{% endif %}
+            {% if d.status != 'rejected' %}<button name="decision" value="rejected" class="small-button reject-button">رد</button>{% endif %}
+            {% if d.status != 'pending' %}<button name="decision" value="pending" class="small-button">انتظار ته</button>{% endif %}
+          </form>
+        </td>
+      </tr>
+      {% if d.description %}<tr class="detail-row"><td colspan="8" class="muted">{{ d.description }}</td></tr>{% endif %}
+    {% else %}<tr><td colspan="8" class="empty-state">هیڅ سند نشته.</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

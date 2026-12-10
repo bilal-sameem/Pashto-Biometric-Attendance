@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import solar_picker with context %}
+{% block title %}رسمي رخصتۍ{% endblock %}
+{% block page_heading %}رسمي رخصتۍ{% endblock %}
+{% block content %}
+<section class="panel">
+  <h3>رخصتي زیاتول</h3>
+  <p class="muted-note">په رسمي رخصتۍ ورځو کې هېڅوک غیر حاضر نه شمېرل کېږي. جمعه د اونۍ رخصتي ده او اړتیا نه لري دلته ولیکل شي.</p>
+  <form method="post" class="shift-grid">
+    {{ csrf_input() }}<input type="hidden" name="action" value="add">
+    <label>نېټه {{ solar_picker('h', today_af.year, today_af.month, today_af.day) }}</label>
+    <label>نوم<input name="name" required maxlength="100" placeholder="د مثال په توګه: د خپلواکۍ ورځ"></label>
+    <button class="primary">زیاتول</button>
+  </form>
+</section>
+<section class="panel">
+  <div class="table-wrap"><table>
+    <thead><tr><th>نېټه</th><th>ورځ</th><th>نوم</th><th></th></tr></thead>
+    <tbody>
+    {% for h in holidays %}
+      <tr><td>{{ h.date|solar }}</td><td>{{ weekday_name(h.date) }}</td><td>{{ h.name }}</td>
+        <td><form method="post" class="inline-form" data-confirm="دا رخصتي ړنګه شي؟">{{ csrf_input() }}<input type="hidden" name="action" value="delete"><input type="hidden" name="date" value="{{ h.date }}"><button class="small-button reject-button">ړنګول</button></form></td></tr>
+    {% else %}<tr><td colspan="4" class="empty-state">تر اوسه رخصتي نشته.</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

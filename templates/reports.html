@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import solar_picker, status_badge with context %}
+{% block title %}راپورونه{% endblock %}
+{% block page_heading %}راپورونه{% endblock %}
+{% block body_attrs %}{% if mode == 'daily' %}data-autorefresh="60"{% endif %}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="tabs">
+    <a class="{{ 'active' if mode == 'daily' }}" href="{{ url_for('reports', mode='daily') }}">ورځنی راپور</a>
+    <a class="{{ 'active' if mode == 'monthly' }}" href="{{ url_for('reports', mode='monthly') }}">میاشتنی راپور</a>
+  </div>
+
+  {% if mode == 'daily' %}
+  <form method="get" class="filter-row">
+    <input type="hidden" name="mode" value="daily">
+    <label>نېټه {{ solar_picker('af', af_year, af_month, af_day) }}</label>
+    <button class="primary">راپور ښودل</button>
+  </form>
+  <div class="section-head"><div><h3>{{ chosen|solar }} · {{ weekday_name(chosen) }}</h3></div></div>
+  <div class="summary-chips">
+    <span class="summary-chip">ټول: {{ counts.total }}</span>
+    <span class="summary-chip">حاضر ټول: {{ counts.present_total }}</span>
+    <span class="summary-chip">په وخت: {{ counts.present }}</span>
+    <span class="summary-chip">ناوخته: {{ counts.late_present }}</span>
+    <span class="summary-chip">د مکتوب له مخې: {{ counts.excused }}</span>
+    <span class="summary-chip">نیمګړی: {{ counts.incomplete }}</span>
+    <span class="summary-chip">غیر حاضر: {{ counts.absent }}</span>
+    {% if counts.pending %}<span class="summary-chip">انتظار/روان: {{ counts.pending }}</span>{% endif %}
+    {% if counts.no_shift %}<span class="summary-chip">شیفت نه لري: {{ counts.no_shift }}</span>{% endif %}
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>کارکوونکی</th><th>شیفت</th><th>حالت</th><th>لومړی</th><th>وروستی</th><th>ټول ثبتونه</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="employee-name">{{ r.employee.name or 'بې نومه' }} <small class="muted">{{ r.employee.user_id }}</small></td>
+        <td>{{ r.employee.shift_name or '—' }}</td>
+        <td>{{ status_badge(r) }}{% if r.arrival == 'late' %} <small class="doc-note">ناوخته راغلی</small>{% endif %}</td>
+        <td>{{ r.first_time or '—' }}</td>
+        <td>{{ r.last_time if r.punches|length > 1 else '—' }}</td>
+        <td class="times">{% for t in r.punches %}<span>{{ t[:5] }}</span>{% else %}—{% endfor %}</td>
+        <td><a class="text-link" href="{{ url_for('attendance', user_id=r.employee.user_id, day=chosen.isoformat(), voided='1') }}">ثبتونه</a></td>
+      </tr>
+    {% else %}<tr><td colspan="7" class="empty-state">فعال کارکوونکی نشته.</td></tr>{% endfor %}
+    </tbody></table></div>
+
+  {% else %}
+  <form method="get" class="filter-row">
+    <input type="hidden" name="mode" value="monthly">
+    <label>میاشت {{ solar_picker('af', af_year, af_month) }}</label>
+    <label>کارکوونکی
+      <select name="employee_id"><option value="">ټول کارکوونکي</option>
+        {% for e in employees %}<option value="{{ e.user_id }}" {{ 'selected' if selected_employee == e.user_id }}>{{ e.name or 'بې نومه' }} · {{ e.user_id }}</option>{% endfor %}
+      </select></label>
+    <button class="primary">راپور ښودل</button>
+  </form>
+
+  {% if detail %}
+    {% set sm = detail.summary %}
+    <div class="section-head"><div><h3>{{ detail.employee.name or 'بې نومه' }} · {{ detail.employee.user_id }}</h3>
+      <p class="muted">{{ solar.months[af_month - 1] }} {{ af_year }}{% if not detail.employee.active %} · غیر فعال{% endif %}</p></div>
+      <div class="head-links"><a class="text-link" href="{{ url_for('month_sheets', af_year=af_year, af_month=af_month, employee_id=detail.employee.user_id) }}">🖨 چاپ</a>
+      <a class="text-link" href="{{ url_for('reports', mode='monthly', af_year=af_year, af_month=af_month) }}">← ټول کارکوونکي</a></div></div>
+    <div class="summary-chips">
+      <span class="summary-chip">کاري ورځې: {{ sm.working_days }}</span>
+      <span class="summary-chip">حاضر ټول: {{ sm.present_total }}</span>
+      <span class="summary-chip">په وخت: {{ sm.present }}</span>
+      <span class="summary-chip">ناوخته: {{ sm.late_present }}</span>
+      <span class="summary-chip">د مکتوب له مخې: {{ sm.excused }}</span>
+      <span class="summary-chip">نیمګړی: {{ sm.incomplete }}</span>
+      <span class="summary-chip">غیر حاضر: {{ sm.absent }}</span>
+      {% if sm.percent is not none %}<span class="summary-chip">حاضري: {{ sm.percent }}%</span>{% endif %}
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>نېټه</th><th>ورځ</th><th>حالت</th><th>ثبتونه</th><th></th></tr></thead>
+      <tbody>
+      {% for d in detail.days %}
+        <tr>
+          <td>{{ d.date|solar }}</td><td>{{ d.weekday }}</td>
+          <td>{{ status_badge(d) }}</td>
+          <td class="times">{% for t in d.punches %}<span>{{ t[:5] }}</span>{% else %}—{% endfor %}</td>
+          <td><a class="text-link" href="{{ url_for('attendance', user_id=detail.employee.user_id, day=d.date, voided='1') }}">ثبتونه</a></td>
+        </tr>
+      {% else %}<tr><td colspan="5" class="empty-state">د دې میاشتې لپاره تر اوسه ورځې نشته.</td></tr>{% endfor %}
+      </tbody></table></div>
+  {% else %}
+    <div class="section-head"><div><h3>{{ solar.months[af_month - 1] }} {{ af_year }} · د هر کارکوونکي میاشتنی لنډیز</h3><p class="muted">راتلونکې ورځې نه شمېرل کېږي. نن ورځ یوازې هغه وخت شمېرل کېږي چې شیفت پای ته ورسېږي. جمعه او رسمي رخصتۍ د کاري ورځو پر ځای «رخصتۍ» کې شمېرل کېږي.</p></div>
+      {% if report %}<div class="head-links">
+        <a class="text-link" href="{{ url_for('month_grid', af_year=af_year, af_month=af_month) }}"><b>📋 د ټولې میاشتې بشپړ راپور (چاپ / ډاونلوډ)</b></a>
+        <a class="text-link" href="{{ url_for('month_sheets', af_year=af_year, af_month=af_month) }}">🖨 د ټولو چاپ (هر کارکوونکی یو پاڼه)</a>
+        <a class="text-link" href="{{ url_for('month_csv', af_year=af_year, af_month=af_month) }}">⬇ Excel (CSV)</a></div>{% endif %}</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>کارکوونکی</th><th>کاري ورځې</th><th>ټول حاضر</th><th>په وخت</th><th>ناوخته</th><th>د مکتوب له مخې</th><th>نیمګړی</th><th>غیر حاضر</th><th>رخصتۍ</th><th>حاضري</th><th></th></tr></thead>
+      <tbody>
+      {% for r in report %}
+        <tr>
+          <td class="employee-name">{{ r.employee.name or 'بې نومه' }} <small class="muted">{{ r.employee.user_id }}</small></td>
+          {% if not r.employee.shift_id %}<td colspan="9"><span class="badge no_shift">شیفت نه لري</span></td>
+          {% else %}
+          <td>{{ r.summary.working_days }}</td><td><b>{{ r.summary.present_total }}</b></td><td>{{ r.summary.present }}</td><td>{{ r.summary.late_present }}</td>
+          <td>{{ r.summary.excused }}</td><td>{{ r.summary.incomplete }}</td><td>{{ r.summary.absent }}</td><td>{{ r.summary.day_off }}</td>
+          <td>{{ r.summary.percent ~ '%' if r.summary.percent is not none else '—' }}</td>
+          {% endif %}
+          <td><a class="text-link" href="{{ url_for('reports', mode='monthly', af_year=af_year, af_month=af_month, employee_id=r.employee.user_id) }}">تفصیل</a></td>
+        </tr>
+      {% else %}<tr><td colspan="11" class="empty-state">د دې میاشتې لپاره تر اوسه ډاټا نشته.</td></tr>{% endfor %}
+      </tbody>
+      {% if report %}<tfoot><tr class="totals-row"><td>ټول</td><td>{{ totals.working_days }}</td><td>{{ totals.present_total }}</td><td>{{ totals.present }}</td><td>{{ totals.late_present }}</td><td>{{ totals.excused }}</td><td>{{ totals.incomplete }}</td><td>{{ totals.absent }}</td><td>{{ totals.day_off }}</td><td>{{ totals.percent ~ '%' if totals.percent is not none else '—' }}</td><td></td></tr></tfoot>{% endif %}
+      </table></div>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
