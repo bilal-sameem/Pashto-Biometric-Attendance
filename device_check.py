@@ -8,7 +8,7 @@ timestamp / status / punch values to confirm what your firmware reports.
 from zk import ZK
 
 import config
-
+#
 
 def main():
     conn = None
@@ -42,6 +42,6 @@ def main():
             except Exception as exc:  # noqa: BLE001
                 print(f'Disconnect warning: {exc}')
 
-
+# to run main
 if __name__ == '__main__':
     main()
