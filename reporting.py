@@ -81,7 +81,7 @@ def load_holidays(conn, start_iso, end_iso):
     return {row['date']: row['name'] for row in conn.execute(
         'SELECT date, name FROM holidays WHERE date BETWEEN ? AND ?', (start_iso, end_iso))}
 
-
+# now here comes the evaluation and intresting part 
 # --------------------------------------------------------------------------- evaluation
 def document_for_day(documents, day_iso):
     for doc in documents or ():
