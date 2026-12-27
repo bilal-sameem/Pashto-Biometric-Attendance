@@ -17,7 +17,7 @@ python app.py
 ```
 
 Open <http://127.0.0.1:5000>. On the first visit you create the administrator account.
-The app listens on this computer only (127.0.0.1); do not expose it to a network.
+The app listens on this computer only (127.0.0.1) do not expose it to a network.
 
 **Device settings** are in `config.py` and can be overridden with environment variables
 (`ZK_DEVICE_IP`, `ZK_DEVICE_PORT`, `ZK_DEVICE_PASSWORD`, `ZK_TIMEOUT`). Run `python device_check.py` to test
@@ -51,7 +51,7 @@ For one employee on one date (shift start/end; Thursday can end earlier):
 |---|---|
 | Friday, or a public holiday | رخصتي (day off) |
 | No shift assigned | شیفت نه لري |
-| Date is after today | راتلونکې (not judged) |
+
 | Punches in **both halves** of the shift (split at the midpoint) | **حاضر**; **ناوخته حاضر** if the first punch is later than start + grace |
 | Only first half | روان while the shift runs, **نیمګړی** after end + grace |
 | Only second half | **نیمګړی** |
