@@ -1,4 +1,4 @@
-# ZKTeco Attendance (v2)
+# ZKTeco Attendance 
 
 A local web application (Flask + SQLite, Pashto right-to-left interface) that reads employees and
 punches from a **ZKTeco uFace800** over Ethernet, decides each employee's status every day from
@@ -7,7 +7,7 @@ their shift, and lets an administrator correct mistakes and record official lett
 It is **read-only towards the device**: it only reads time, users and punches. It never enrols,
 edits, clears or deletes anything on the device.
 
-## Run it on Windows
+## Installation
 
 ```bash
 py -m venv .venv
@@ -16,77 +16,58 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:5000 and create the administrator account on first visit.
+Open `http://127.0.0.1:5000` and create the administrator account on first visit.
 
-The app runs only on this computer. Do not expose it to a network.
+The application runs locally only. Device settings are in `config.py`. Run `python device_check.py` to test the connection.
 
-Device settings are in `config.py`. Run `python device_check.py` to test the connection and check device punches.
+## Features
 
-## Daily use
-
-1. **Dashboard:** View employee attendance status and sync new punches.
-2. **Attendance Records:** View all punches. Ordinary users cannot edit records.
-3. **Letters and Leave:** Add official letters, inquiries and leave documents.
-4. **Reports:** View daily and monthly reports, print them or export to CSV.
-5. **Shifts and Employees:** Manage shifts, employee assignments and public holidays.
+- Daily dashboard and attendance synchronization.
+- Employee and shift management.
+- Attendance records and authorized corrections.
+- Official letters and leave registration.
+- Daily and monthly reports with print and CSV export.
+- Public holiday management.
 
 ## Attendance Rules
 
-| Situation | Status |
+| Condition | Status |
 |---|---|
 | Friday or public holiday | رخصتي |
 | No assigned shift | شیفت نه لري |
-| Punches in both halves of shift | حاضر |
-| First punch is late | ناوخته حاضر |
-| Punch only in first half | روان or نیمګړی |
-| Punch only in second half | نیمګړی |
+| Punches in both shift halves | حاضر or ناوخته حاضر |
+| Punch in one half only | روان or نیمګړی |
 | No punches after shift ends | غیر حاضر |
-| Approved document covers the date | د مکتوب له مخې حاضر |
+| Approved document | د مکتوب له مخې حاضر |
 
-Approved sick leave, official letters and official duty documents count as present.
+Only approved documents affect attendance. Complete punch records always take priority. Today's attendance is finalized after the shift ends.
 
-Real punches are never overridden by documents. Pending and rejected documents do not affect attendance.
+## Security and Data
 
-Monthly reports count working days up to the current date. Today's attendance is counted after the shift ends.
-
-## Data Safety
-
-- Original device punches are never changed or deleted.
-- All corrections are saved separately with the user, date and reason.
-- Database backups are created automatically after successful sync.
-- The latest 30 backups are kept.
-- Database changes use numbered migrations.
+- Original device punches are never modified or deleted.
+- Corrections and manual punches are recorded separately with user and reason.
+- Automatic backups are created after successful synchronization. The latest 30 are kept.
 - Passwords are hashed and forms use CSRF protection.
-- Five wrong login attempts cause a five-minute lock.
-- Uploaded documents are checked and only administrators can access them.
+- Uploaded documents are validated and accessible only to administrators.
+- Editing, voiding, restoring and adding punches require a separate security code.
 
-## Correcting Attendance
-
-Editing, deleting through voiding, restoring and adding punches require a separate security code.
-
-Set the code using:
+Set the correction code using:
 
 ```bash
 python set_elevated_password.py
 ```
 
-The code is entered when opening the editing page. Access remains active for 20 minutes or until logout or manual locking.
+Access remains active for 20 minutes or until logout or manual locking.
 
-All changes are recorded in the database. If you forget the code, run the same script to set a new one.
+## Limitations
 
-## Important Notes
-
+- Local use only, with one administrator account.
 - Overnight shifts are not supported.
-- Attendance is based on punches in both halves of the shift.
-- Worked hours and early departures are not checked.
-- The computer clock is used to calculate attendance.
-- The device must report a stable employee ID.
-- Only one administrator account is supported.
-- Changing a shift can also change previous attendance reports.
+- Attendance is based on punches in both halves of a shift, not worked hours.
+- The computer clock determines attendance status.
+- Changing a shift can affect previous reports.
 
 ## Tests
-
-Run the tests with:
 
 ```bash
 python -m unittest discover -s tests -t .
