@@ -7,6 +7,15 @@ their shift, and lets an administrator correct mistakes and record official lett
 It is **read-only towards the device**: it only reads time, users and punches. It never enrols,
 edits, clears or deletes anything on the device.
 
+Login Screen
+<img width="1600" height="754" alt="WhatsApp Image 2026-12-28 at 3 55 18 PM (1)" src="https://github.com/user-attachments/assets/e91e061d-f786-4a4c-81f1-efec98c6e3f5" />
+
+
+Dashboard
+<img width="1600" height="755" alt="Dashboard" src="https://github.com/user-attachments/assets/7e4bd57a-8e48-4987-8deb-42a6fb56496d" />
+
+
+
 ## Installation
 
 ```bash
