@@ -15,6 +15,12 @@ Dashboard
 <img width="1600" height="755" alt="Dashboard" src="https://github.com/user-attachments/assets/7e4bd57a-8e48-4987-8deb-42a6fb56496d" />
 
 
+Monthly Payment Report of Specific Employee
+<img width="1523" height="829" alt="WhatsApp Image 2026-12-28 at 3 55 18 PM (3)" src="https://github.com/user-attachments/assets/81976006-997a-4aef-9441-29395f06e8bc" />
+
+
+Shifts and Selecting Employees to Apply Shifts
+<img width="1532" height="779" alt="WhatsApp Image 2026-12-28 at 3 55 18 PM (4)" src="https://github.com/user-attachments/assets/21381de1-f6f5-4da8-b69d-08b4f8b26ad7" />
 
 ## Installation
 
