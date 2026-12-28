@@ -1,3 +1,4 @@
+
 # ZKTeco Attendance 
 
 A local web application (Flask + SQLite, Pashto right-to-left interface) that reads employees and
@@ -7,19 +8,22 @@ their shift, and lets an administrator correct mistakes and record official lett
 It is **read-only towards the device**: it only reads time, users and punches. It never enrols,
 edits, clears or deletes anything on the device.
 
-Login Screen
+**Login Screen**
 <img width="1600" height="754" alt="WhatsApp Image 2026-12-28 at 3 55 18 PM (1)" src="https://github.com/user-attachments/assets/e91e061d-f786-4a4c-81f1-efec98c6e3f5" />
 
 
-Dashboard
+**Dashboard**
 <img width="1600" height="755" alt="Dashboard" src="https://github.com/user-attachments/assets/7e4bd57a-8e48-4987-8deb-42a6fb56496d" />
+
+
+
 
 
 Monthly Payment Report of Specific Employee
 <img width="1523" height="829" alt="WhatsApp Image 2026-12-28 at 3 55 18 PM (3)" src="https://github.com/user-attachments/assets/81976006-997a-4aef-9441-29395f06e8bc" />
 
 
-Shifts and Selecting Employees to Apply Shifts
+**Shifts and Selecting Employees to Apply Shifts**
 <img width="1532" height="779" alt="WhatsApp Image 2026-12-28 at 3 55 18 PM (4)" src="https://github.com/user-attachments/assets/21381de1-f6f5-4da8-b69d-08b4f8b26ad7" />
 
 ## Installation
@@ -35,6 +39,8 @@ Open `http://127.0.0.1:5000` and create the administrator account on first visit
 
 The application runs locally only. Device settings are in `config.py`. Run `python device_check.py` to test the connection.
 
+**Problematic Days**
+<img width="1501" height="778" alt="WhatsApp Image 2026-12-28 at 3 55 17 PM (2)" src="https://github.com/user-attachments/assets/98f80cae-9b8a-4c85-ad41-051676c7f2fd" />
 ## Features
 
 - Daily dashboard and attendance synchronization.
